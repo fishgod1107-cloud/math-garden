@@ -671,6 +671,14 @@ html,body{overscroll-behavior-y:contain}
   .parent .g{grid-template-columns:3em 1fr 4em auto}
   .parent .g .gz{grid-column:1/-1}
 }
+/* 30 以內的數單元卷:號碼氣球、跳繩名次表 */
+.nbal{position:relative;display:inline-block;font-size:46px;line-height:1.1}
+.nbal b{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:17px;color:#fff;text-shadow:0 1px 2px #0009;font-family:"Comic Sans MS","Segoe UI",sans-serif}
+.rktab{border-collapse:collapse;margin:0 auto;background:#fff;font-size:19px;max-width:100%}
+.rktab td{border:2px solid var(--pink-l);padding:4px 6px;text-align:center;line-height:1.3}
+.rktab tr:first-child td{background:#fff3c9}
+.e3card{display:inline-block;min-width:1.4em;margin:0 6px;padding:4px 10px;border:3px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#92400e;box-shadow:0 3px 0 #f59e0b55}
+@media (max-width:560px){.rktab{font-size:15px}.rktab td{padding:3px 2px}.nbal{font-size:38px}.nbal b{font-size:14px}}
 </style>
 </head>
 <body>
@@ -1947,7 +1955,7 @@ function analysisHtml(){
     .map(x=>({...x,n:x.s.r+x.s.w,p:Math.round(x.s.r*100/(x.s.r+x.s.w))})).sort((a,b)=>a.p-b.p||b.n-a.n);
   if(!rows.length)return '<div>還沒有作答紀錄,做完一回合就會出現。</div>';
   return `<div style="overflow-x:auto"><table class="ana"><tr><th>題型</th><th>答對 / 作答</th><th>正確率</th><th>狀態</th><th>常犯的錯</th></tr>${rows.map(x=>`<tr>
-    <td>${gradeIcon(x.k)} ${/^exam/.test(x.k.u)?'📝'+(x.k.u==='exam1'?'一段 ':'二段 '):''}${esc(x.k.n[0])}</td><td>${x.s.r} / ${x.n}</td>
+    <td>${gradeIcon(x.k)} ${/^exam/.test(x.k.u)?'📝'+({exam1:'一段 ',exam2:'二段 ',exam3:'單元卷 '}[x.k.u]||''):''}${esc(x.k.n[0])}</td><td>${x.s.r} / ${x.n}</td>
     <td><span class="bar"><i style="width:${x.p}%;background:${x.p<60?'#f06292':x.p<85?'#f0c94f':'#4fc3a1'}"></i></span> ${x.p}%</td>
     <td>${x.p<60&&x.n>=3?'⚠️ 需要加強':x.s.due>0?'📕 錯題再練中':x.p>=85&&x.n>=3?'👍 很熟練':''}${LEVELED.includes(x.k.id)&&lvl(x.k.id)?' ⬆️ 進階題':''}</td>
     <td>${Object.entries(x.s.t||{}).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${TRAP[k]?TRAP[k].n:k} ×${n}`).join('、')}</td></tr>`).join('')}</table></div>
@@ -2011,10 +2019,12 @@ const findUnit=id=>Object.values(UNITS).flat().find(u=>u.id===id); // 三個年�
 for(const u of [...UNITS[1],...UNITS[2]])u.gen=t=>genOf(u.id,t); // 三年級的單元在後面「v4:三年級」那一段加進來,那裡會做同樣的事
 const SPECIAL={retry:{id:'retry',e:'📕',t:['錯題再練','ㄘㄨㄛˋ ㄊㄧˊ ㄗㄞˋ ㄌㄧㄢˋ']},boss:{id:'boss',e:'👹',t:['今日大魔王','ㄐㄧㄣ ㄖˋ ㄉㄚˋ ㄇㄛˊ ㄨㄤˊ']},
   exam1:{id:'exam1',e:'📝',t:['一上第一次段考','ㄧ ㄕㄤˋ ㄉㄧˋ ㄧ ㄘˋ ㄉㄨㄢˋ ㄎㄠˇ'],s:['數到 10、比長短、分與合','ㄕㄨˇ ㄉㄠˋ ㄅㄧˇ ㄔㄤˊ ㄉㄨㄢˇ ㄈㄣ ㄩˇ ㄏㄜˊ'],gen:t=>genOf('exam1',t),tf:'e1TF'},
-  exam2:{id:'exam2',e:'📝',t:['一上第二次段考','ㄧ ㄕㄤˋ ㄉㄧˋ ㄦˋ ㄘˋ ㄉㄨㄢˋ ㄎㄠˇ'],s:['加減法、30 以內的數、形狀、時鐘','ㄐㄧㄚ ㄐㄧㄢˇ ㄈㄚˇ ㄧˇ ㄋㄟˋ ˙ㄉㄜ ㄕㄨˋ ㄒㄧㄥˊ ㄓㄨㄤˋ ㄕˊ ㄓㄨㄥ'],gen:t=>genOf('exam2',t),tf:'e2TF'}};
+  exam2:{id:'exam2',e:'📝',t:['一上第二次段考','ㄧ ㄕㄤˋ ㄉㄧˋ ㄦˋ ㄘˋ ㄉㄨㄢˋ ㄎㄠˇ'],s:['加減法、30 以內的數、形狀、時鐘','ㄐㄧㄚ ㄐㄧㄢˇ ㄈㄚˇ ㄧˇ ㄋㄟˋ ˙ㄉㄜ ㄕㄨˋ ㄒㄧㄥˊ ㄓㄨㄤˋ ㄕˊ ㄓㄨㄥ'],gen:t=>genOf('exam2',t),tf:'e2TF'},
+  // 學校的「30 以內的數」單元卷(2026-11 的考卷):圈十數數、數的順序、排隊、搭電梯、名次表、比多少,每一題都加深
+  exam3:{id:'exam3',e:'📝',t:['30 以內的數 單元卷','ㄧˇ ㄋㄟˋ ˙ㄉㄜ ㄕㄨˋ ㄉㄢ ㄩㄢˊ ㄐㄩㄢˋ'],s:['圈十、排隊、數字卡、猜數謎','ㄑㄩㄢ ㄕˊ ㄆㄞˊ ㄉㄨㄟˋ ㄕㄨˋ ㄗˋ ㄎㄚˇ ㄘㄞ ㄕㄨˋ ㄇㄧˊ'],gen:t=>genOf('exam3',t),tf:'e3TF'}};
 // 首頁大魔王下面的「段考測驗」卡片,點進去再選第幾次段考
-const EXAMS=['exam1','exam2'],EXAM_CARD={t:['段考測驗','ㄉㄨㄢˋ ㄎㄠˇ ㄘㄜˋ ㄧㄢˋ'],s:['是非、選擇、填空 20 題','ㄕˋ ㄈㄟ ㄒㄩㄢˇ ㄗㄜˊ ㄊㄧㄢˊ ㄎㄨㄥˋ ㄊㄧˊ'],
-  g1:['一上段考','ㄧ ㄕㄤˋ ㄉㄨㄢˋ ㄎㄠˇ'],pick:['要考哪一次呢?','ㄧㄠˋ ㄎㄠˇ ㄋㄚˇ ㄧˊ ㄘˋ ˙ㄋㄜ']};
+const EXAMS=['exam1','exam2','exam3'],EXAM_CARD={t:['段考測驗','ㄉㄨㄢˋ ㄎㄠˇ ㄘㄜˋ ㄧㄢˋ'],s:['是非、選擇、填空 20 題','ㄕˋ ㄈㄟ ㄒㄩㄢˇ ㄗㄜˊ ㄊㄧㄢˊ ㄎㄨㄥˋ ㄊㄧˊ'],
+  g1:['一年級考卷','ㄧ ㄋㄧㄢˊ ㄐㄧˊ ㄎㄠˇ ㄐㄩㄢˋ'],pick:['要考哪一次呢?','ㄧㄠˋ ㄎㄠˇ ㄋㄚˇ ㄧˊ ㄘˋ ˙ㄋㄜ']};
 function examMenu(){
   sfx.tap();
   modal(`<h2>📝 ${Z(EXAM_CARD.t)}</h2><div>${Z(EXAM_CARD.pick)}</div><h3>🌱 ${Z(EXAM_CARD.g1)}</h3>
@@ -2252,7 +2262,7 @@ function start(id){
 }
 function qCard(q,i){
   const body=q.type==='c'
-    ?`<div class="opts ${q.opts.some(o=>o.h.includes('class="zc"')||/ [+−×] /.test(o.h))?'long':''}">${q.opts.map((o,j)=>`<button class="opt" onclick="choose(${i},${j})">${o.h}</button>`).join('')}</div>`
+    ?`<div class="opts ${q.opts.some(o=>o.h.includes('class="zc"')||/ [+−×] |、/.test(o.h))?'long':''}">${q.opts.map((o,j)=>`<button class="opt" onclick="choose(${i},${j})">${o.h}</button>`).join('')}</div>`
     :q.type==='m'?`<div class="wdg">${widgetHtml(q,i)}</div>`
     :q.vf?vfHtml(q,i)
     :`<div class="fill"><span class="inp" id="inp${i}" onclick="focusFill(${i})">?</span><span>${q.unit}</span></div>`;
@@ -2579,7 +2589,7 @@ function lesson(id){
   <div class="card" style="margin-top:10px">
     <div class="row" style="flex-wrap:nowrap"><div class="qno sp">✏️ ${Z(T.example)}</div><button class="spk" onclick="speak(L.q.say,true)">🔊</button></div>
     <div class="prompt">${q.p}</div><div class="visual">${q.v}</div>
-    ${q.ans==null?`<div class="opts ${q.opts.some(o=>o.h.includes('class="zc"')||/ [+−×] /.test(o.h))?'long':''}" id="lopts" style="pointer-events:none">${q.opts.map(o=>`<button class="opt">${o.h}</button>`).join('')}</div>`:''}
+    ${q.ans==null?`<div class="opts ${q.opts.some(o=>o.h.includes('class="zc"')||/ [+−×] |、/.test(o.h))?'long':''}" id="lopts" style="pointer-events:none">${q.opts.map(o=>`<button class="opt">${o.h}</button>`).join('')}</div>`:''}
     <div class="teach"><div class="tav">${bunnySvg()}</div><div class="sp" id="steps"><div class="bubble">${Z(T.think)}</div></div></div>
     <div id="lbtn" style="text-align:center;margin-top:12px"></div>
   </div>`);
@@ -2902,8 +2912,9 @@ function guideHtml(){
     '孩子換了獎品以後,請到本頁下面的「已兌換的禮物」打勾,表示已經把禮物交給她。換硬幣不用打勾。',
     '「禮物清單」可以改成你們家自己的獎品,每一項可以選要幾張貼紙或幾枚硬幣;不一定要花錢,例如「多聽一個故事」。金額只是參考,孩子的畫面上不會出現。',
     '「貼紙點數」和硬幣的 +1、−1 可以手動加減;「神秘禮物拉霸」(5 張拉一次,大多是不用花錢的體驗券)可以調整要幾張,或整個關掉。'])}
-  ${sec('一上段考練習',[
-    '首頁「今日大魔王」下面的「📝 段考測驗」,點進去選「一上第一次段考」或「一上第二次段考」。',
+  ${sec('一年級考卷練習',[
+    '首頁「今日大魔王」下面的「📝 段考測驗」,點進去選「一上第一次段考」「一上第二次段考」或「30 以內的數 單元卷」。',
+    '<b>30 以內的數 單元卷</b>:照學校考卷的題型出題——先 10 個 10 個圈起來再數、數的順序、把多的畫掉或補上、從小到大排、圖形排第幾個、跳繩名次表、發名片剩幾張、排隊前後、搭電梯上下樓、一個配一個夠不夠、哪一句話是對的、不見的號碼。難題(約 9 成)會再多想一步,例如「排第 14 個,她前面那一個人是第幾個」「從 13 樓搭到 21 樓,往上搭了幾層」「先往上 8 層再往下 5 層」「第 1 名比第 4 名多跳幾下」「12、21 從小到大排」「不見的號碼有幾個」,以及問「哪一句話是錯的」。另外還有生活活用題:十個裝一盒(「27 枝鉛筆還差幾枝才能再裝滿一盒」)、數字卡排兩位數(0 不能放十位、要比 30 小)、猜數謎(「我比 13 大、比 18 小,個位是 6」)、日期和頁數(「從第 12 頁看到第 18 頁一共看了幾頁」頭尾都要算)。',
     '<b>第一次段考</b>:10 以內的數(數數、順序、比大小)、第幾個、排隊、比多少、分與合、比長短。難題例如「從左邊數第 3 個,從右邊數是第幾個」「比 3 大、比 8 小的數有幾個」「7 可以分成兩個數,有幾種分法」。',
     '<b>第二次段考</b>:10 以內的加法和減法、加減應用題、30 以內的數(十位和個位、倒著數、2 個 2 個數)、認識形狀、整點和半點。難題例如「3 + 2 + 4」「7 − □ = 3」「送給同學 2 個,媽媽又給了 3 個」「長針指著 6,短針在 4 和 5 中間,是幾點」。',
     '兩次段考都約 8 成是難題,並參考老師段考常出的「活用題」:選出正確的算式、送出去以後剩幾個求原來有幾個、「比…多」卻要用減的反過來比較、題目裡有用不到的數字(年紀)、有 0 的陷阱算式、找規律、哪一個形狀沒有角、1 個小時以前是幾點。',
@@ -4747,7 +4758,7 @@ function e1TF(){ // 是非題:一句話,判斷對還是錯(錯的那一句常常
   return q;
 }
 const E1_HARD=.88; // 難題的比例:第一次段考只有「比長短」沒有分難易,其他題型各 88% 出難的,兩次段考整體大約 8 成是難題
-// 段考的題型不放在一年級的單元裡,而是首頁大魔王下面「段考測驗」裡的選項(SPECIAL.exam1、exam2)
+// 段考的題型不放在一年級的單元裡,而是首頁大魔王下面「段考測驗」裡的選項(SPECIAL.exam1、exam2、exam3)
 KINDS.push(
   {id:'e1Count',u:'exam1',types:'cf',n:['數數看','ㄕㄨˇ ㄕㄨˇ ㄎㄢˋ'],gen:t=>e1Count(t,Math.random()<E1_HARD)},
   {id:'e1Seq',u:'exam1',types:'cf',n:['數的順序','ㄕㄨˋ ˙ㄉㄜ ㄕㄨㄣˋ ㄒㄩˋ'],gen:t=>e1Seq(t,Math.random()<E1_HARD)},
@@ -4907,6 +4918,323 @@ KINDS.push(
   {id:'e2Pick',u:'exam2',types:'c',n:['選出算式','ㄒㄩㄢˇ ㄔㄨ ㄙㄨㄢˋ ㄕˋ'],gen:()=>e2Pick(Math.random()<E1_HARD)},
   {id:'e2Clock',u:'exam2',types:'cf',n:['整點和半點','ㄓㄥˇ ㄉㄧㄢˇ ㄏㄢˋ ㄅㄢˋ ㄉㄧㄢˇ'],gen:t=>e2Clock(t,Math.random()<E1_HARD)},
   {id:'e2TF',u:'exam2',types:'t',n:['是非題','ㄕˋ ㄈㄟ ㄊㄧˊ'],gen:()=>e2TF()},
+);
+
+/* ==================== 30 以內的數 單元卷(依學校考卷的題型出題,每一題都加深) ====================
+   考卷有:先 10 個 10 個圈起來再數、按照順序填、畫○表示數量、把多的畫掉/不夠的補上、從小到大排、
+   圖形排第幾個、跳繩名次表、發名片剩幾張、排隊前後、搭電梯上下樓、一個配一個夠不夠、哪一句話是對的、不見的號碼。
+   一樣是程式自己出題(不抄考卷),一般題照考卷的難度,難題(約 88%)是考卷題目再多想一步 */
+const E3={ten:['先 10 個 10 個圈起來,再數數看,有幾個?','ㄒㄧㄢ ㄍㄜˋ ㄍㄜˋ ㄑㄩㄢ ㄑㄧˇ ㄌㄞˊ ㄗㄞˋ ㄕㄨˇ ㄕㄨˇ ㄎㄢˋ ㄧㄡˇ ㄐㄧˇ ˙ㄍㄜ'],
+  tenTip:['10 個圈成一圈,就是 1 個十。','ㄍㄜˋ ㄑㄩㄢ ㄔㄥˊ ㄧˋ ㄑㄩㄢ ㄐㄧㄡˋ ㄕˋ ˙ㄍㄜ ㄕˊ'],
+  only:['只數','ㄓˇ ㄕㄨˇ'],hasQ:[',有幾個?','ㄧㄡˇ ㄐㄧˇ ˙ㄍㄜ'],
+  circles:['圈成 10 個一圈,可以圈幾圈?','ㄑㄩㄢ ㄔㄥˊ ㄍㄜˋ ㄧˋ ㄑㄩㄢ ㄎㄜˇ ㄧˇ ㄑㄩㄢ ㄐㄧˇ ㄑㄩㄢ'],
+  leftOver:['10 個圈成一圈,圈完以後還剩幾個?','ㄍㄜˋ ㄑㄩㄢ ㄔㄥˊ ㄧˋ ㄑㄩㄢ ㄑㄩㄢ ㄨㄢˊ ㄧˇ ㄏㄡˋ ㄏㄞˊ ㄕㄥˋ ㄐㄧˇ ˙ㄍㄜ'],
+  whatQ:['? 是多少?','ㄕˋ ㄉㄨㄛ ㄕㄠˇ'],prevQ:['的前一個數是多少?','˙ㄉㄜ ㄑㄧㄢˊ ㄧˊ ˙ㄍㄜ ㄕㄨˋ ㄕˋ ㄉㄨㄛ ㄕㄠˇ'],
+  nextQ:['的後一個數是多少?','˙ㄉㄜ ㄏㄡˋ ㄧˊ ˙ㄍㄜ ㄕㄨˋ ㄕˋ ㄉㄨㄛ ㄕㄠˇ'],big:['大','ㄉㄚˋ'],small:['小','ㄒㄧㄠˇ'],deNum:['的數是多少?','˙ㄉㄜ ㄕㄨˋ ㄕˋ ㄉㄨㄛ ㄕㄠˇ'],
+  need:['要剛好','ㄧㄠˋ ㄍㄤ ㄏㄠˇ'],cross:['要畫掉幾個?','ㄧㄠˋ ㄏㄨㄚˋ ㄉㄧㄠˋ ㄐㄧˇ ˙ㄍㄜ'],add:['要再補上幾個?','ㄧㄠˋ ㄗㄞˋ ㄅㄨˇ ㄕㄤˋ ㄐㄧˇ ˙ㄍㄜ'],
+  cntFirst:['先數數看有幾個,再和要的數比一比。','ㄒㄧㄢ ㄕㄨˇ ㄕㄨˇ ㄎㄢˋ ㄧㄡˇ ㄐㄧˇ ˙ㄍㄜ ㄗㄞˋ ㄏㄢˋ ㄧㄠˋ ˙ㄉㄜ ㄕㄨˋ ㄅㄧˇ ㄧˋ ㄅㄧˇ'],
+  wantDraw:['要畫','ㄧㄠˋ ㄏㄨㄚˋ'],circ:['個○','˙ㄍㄜ'],drew:['先畫了','ㄒㄧㄢ ㄏㄨㄚˋ ˙ㄌㄜ'],again:['個,又畫了','˙ㄍㄜ ㄧㄡˋ ㄏㄨㄚˋ ˙ㄌㄜ'],
+  still:['個,還要再畫幾個?','˙ㄍㄜ ㄏㄞˊ ㄧㄠˋ ㄗㄞˋ ㄏㄨㄚˋ ㄐㄧˇ ˙ㄍㄜ'],
+  drewTip:['先算已經畫了幾個,再看還差多少。','ㄒㄧㄢ ㄙㄨㄢˋ ㄧˇ ㄐㄧㄥ ㄏㄨㄚˋ ˙ㄌㄜ ㄐㄧˇ ˙ㄍㄜ ㄗㄞˋ ㄎㄢˋ ㄏㄞˊ ㄔㄚ ㄉㄨㄛ ㄕㄠˇ'],
+  asc:['從小到大排一排,','ㄘㄨㄥˊ ㄒㄧㄠˇ ㄉㄠˋ ㄉㄚˋ ㄆㄞˊ ㄧˋ ㄆㄞˊ'],desc:['從大到小排一排,','ㄘㄨㄥˊ ㄉㄚˋ ㄉㄠˋ ㄒㄧㄠˇ ㄆㄞˊ ㄧˋ ㄆㄞˊ'],
+  rightQ:['哪一個是對的?','ㄋㄚˇ ㄧˊ ˙ㄍㄜ ㄕˋ ㄉㄨㄟˋ ˙ㄉㄜ'],kth1:['排在第','ㄆㄞˊ ㄗㄞˋ ㄉㄧˋ'],kth2:['個的是哪一個數?','˙ㄍㄜ ˙ㄉㄜ ㄕˋ ㄋㄚˇ ㄧˊ ˙ㄍㄜ ㄕㄨˋ'],
+  rank:['排在第幾個?','ㄆㄞˊ ㄗㄞˋ ㄉㄧˋ ㄐㄧˇ ˙ㄍㄜ'],frontS:['的前面有幾個圖形?','˙ㄉㄜ ㄑㄧㄢˊ ˙ㄇㄧㄢ ㄧㄡˇ ㄐㄧˇ ˙ㄍㄜ ㄊㄨˊ ㄒㄧㄥˊ'],
+  backS:['的後面有幾個圖形?','˙ㄉㄜ ㄏㄡˋ ˙ㄇㄧㄢ ㄧㄡˇ ㄐㄧˇ ˙ㄍㄜ ㄊㄨˊ ㄒㄧㄥˊ'],allS:['全部有幾個圖形?','ㄑㄩㄢˊ ㄅㄨˋ ㄧㄡˇ ㄐㄧˇ ˙ㄍㄜ ㄊㄨˊ ㄒㄧㄥˊ'],
+  howMany:['一共有幾個?','ㄧˊ ㄍㄨㄥˋ ㄧㄡˇ ㄐㄧˇ ˙ㄍㄜ'],fromR:['從右邊數,','ㄘㄨㄥˊ ㄧㄡˋ ㄅㄧㄢ ㄕㄨˇ'],fromL:['從左邊數,','ㄘㄨㄥˊ ㄗㄨㄛˇ ㄅㄧㄢ ㄕㄨˇ'],
+  posTip:['它前面有幾個,再加上它自己,就是第幾個。','ㄊㄚ ㄑㄧㄢˊ ˙ㄇㄧㄢ ㄧㄡˇ ㄐㄧˇ ˙ㄍㄜ ㄗㄞˋ ㄐㄧㄚ ㄕㄤˋ ㄊㄚ ㄗˋ ㄐㄧˇ ㄐㄧㄡˋ ㄕˋ ㄉㄧˋ ㄐㄧˇ ˙ㄍㄜ'],
+  rope:['一分鐘跳繩','ㄧˋ ㄈㄣ ㄓㄨㄥ ㄊㄧㄠˋ ㄕㄥˊ'],tiao:['跳','ㄊㄧㄠˋ'],xia:['下','ㄒㄧㄚˋ'],xiaC:['下,','ㄒㄧㄚˋ'],di:['第','ㄉㄧˋ'],ming:['名','ㄇㄧㄥˊ'],
+  rankQ:['是第幾名?','ㄕˋ ㄉㄧˋ ㄐㄧˇ ㄇㄧㄥˊ'],jumpedQ:['名跳了幾下?','ㄇㄧㄥˊ ㄊㄧㄠˋ ˙ㄌㄜ ㄐㄧˇ ㄒㄧㄚˋ'],
+  joinQ:['名合起來跳了幾下?','ㄇㄧㄥˊ ㄏㄜˊ ㄑㄧˇ ㄌㄞˊ ㄊㄧㄠˋ ˙ㄌㄜ ㄐㄧˇ ㄒㄧㄚˋ'],moreQ:['名多跳幾下?','ㄇㄧㄥˊ ㄉㄨㄛ ㄊㄧㄠˋ ㄐㄧˇ ㄒㄧㄚˋ'],
+  mom:['的媽媽跳了','˙ㄉㄜ ㄇㄚ ˙ㄇㄚ ㄊㄧㄠˋ ˙ㄌㄜ'],mama:['媽媽','ㄇㄚ ˙ㄇㄚ'],whoQ:['誰跳得比較多?','ㄕㄟˊ ㄊㄧㄠˋ ˙ㄉㄜ ㄅㄧˇ ㄐㄧㄠˋ ㄉㄨㄛ'],
+  diffQ:['兩個人差幾下?','ㄌㄧㄤˇ ˙ㄍㄜ ㄖㄣˊ ㄔㄚ ㄐㄧˇ ㄒㄧㄚˋ'],
+  rankTip:['跳得越多,名次越前面。','ㄊㄧㄠˋ ˙ㄉㄜ ㄩㄝˋ ㄉㄨㄛ ㄇㄧㄥˊ ㄘˋ ㄩㄝˋ ㄑㄧㄢˊ ˙ㄇㄧㄢ'],
+  card:['名片','ㄇㄧㄥˊ ㄆㄧㄢˋ'],zhang:['張','ㄓㄤ'],give:['發出','ㄈㄚ ㄔㄨ'],giveAgain:['再發出','ㄗㄞˋ ㄈㄚ ㄔㄨ'],leftQ:['剩下幾','ㄕㄥˋ ㄒㄧㄚˋ ㄐㄧˇ'],
+  twice:['發出 2 次,每次發 1 張以後,剩下','ㄈㄚ ㄔㄨ ㄘˋ ㄇㄟˇ ㄘˋ ㄈㄚ ㄓㄤ ㄧˇ ㄏㄡˋ ㄕㄥˋ ㄒㄧㄚˋ'],orig:['原來有幾','ㄩㄢˊ ㄌㄞˊ ㄧㄡˇ ㄐㄧˇ'],
+  getBack:['又收回','ㄧㄡˋ ㄕㄡ ㄏㄨㄟˊ'],nowQ:['現在有幾','ㄒㄧㄢˋ ㄗㄞˋ ㄧㄡˇ ㄐㄧˇ'],
+  takeTip:['發出去,名片就變少,要用減的。','ㄈㄚ ㄔㄨ ㄑㄩˋ ㄇㄧㄥˊ ㄆㄧㄢˋ ㄐㄧㄡˋ ㄅㄧㄢˋ ㄕㄠˇ ㄧㄠˋ ㄩㄥˋ ㄐㄧㄢˇ ˙ㄉㄜ'],
+  frontHas:['的前面有','˙ㄉㄜ ㄑㄧㄢˊ ˙ㄇㄧㄢ ㄧㄡˇ'],lineRankQ:['個人,他排在第幾個?','˙ㄍㄜ ㄖㄣˊ ㄊㄚ ㄆㄞˊ ㄗㄞˋ ㄉㄧˋ ㄐㄧˇ ˙ㄍㄜ'],
+  selfTip:['前面的人,再加上自己。','ㄑㄧㄢˊ ˙ㄇㄧㄢ ˙ㄉㄜ ㄖㄣˊ ㄗㄞˋ ㄐㄧㄚ ㄕㄤˋ ㄗˋ ㄐㄧˇ'],
+  kids:['個小朋友排隊,','˙ㄍㄜ ㄒㄧㄠˇ ㄆㄥˊ ˙ㄧㄡ ㄆㄞˊ ㄉㄨㄟˋ'],at:['排在第','ㄆㄞˊ ㄗㄞˋ ㄉㄧˋ'],geC:['個,','˙ㄍㄜ'],
+  frontQ:['排在他前面的有幾個人?','ㄆㄞˊ ㄗㄞˋ ㄊㄚ ㄑㄧㄢˊ ˙ㄇㄧㄢ ˙ㄉㄜ ㄧㄡˇ ㄐㄧˇ ˙ㄍㄜ ㄖㄣˊ'],
+  backQ:['排在他後面的有幾個人?','ㄆㄞˊ ㄗㄞˋ ㄊㄚ ㄏㄡˋ ˙ㄇㄧㄢ ˙ㄉㄜ ㄧㄡˇ ㄐㄧˇ ˙ㄍㄜ ㄖㄣˊ'],
+  oneFront:['排在他前面的那一個人,是第幾個?','ㄆㄞˊ ㄗㄞˋ ㄊㄚ ㄑㄧㄢˊ ˙ㄇㄧㄢ ˙ㄉㄜ ㄋㄚˋ ㄧˊ ˙ㄍㄜ ㄖㄣˊ ㄕˋ ㄉㄧˋ ㄐㄧˇ ˙ㄍㄜ'],
+  oneBack:['排在他後面的那一個人,是第幾個?','ㄆㄞˊ ㄗㄞˋ ㄊㄚ ㄏㄡˋ ˙ㄇㄧㄢ ˙ㄉㄜ ㄋㄚˋ ㄧˊ ˙ㄍㄜ ㄖㄣˊ ㄕˋ ㄉㄧˋ ㄐㄧˇ ˙ㄍㄜ'],
+  betw:['他們中間有幾個人?','ㄊㄚ ˙ㄇㄣ ㄓㄨㄥ ㄐㄧㄢ ㄧㄡˇ ㄐㄧˇ ˙ㄍㄜ ㄖㄣˊ'],
+  frontTip:['排第幾個,前面就少 1 個人。','ㄆㄞˊ ㄉㄧˋ ㄐㄧˇ ˙ㄍㄜ ㄑㄧㄢˊ ˙ㄇㄧㄢ ㄐㄧㄡˋ ㄕㄠˇ ˙ㄍㄜ ㄖㄣˊ'],
+  backTip:['全部的人數,減掉排到自己為止的人數。','ㄑㄩㄢˊ ㄅㄨˋ ˙ㄉㄜ ㄖㄣˊ ㄕㄨˋ ㄐㄧㄢˇ ㄉㄧㄠˋ ㄆㄞˊ ㄉㄠˋ ㄗˋ ㄐㄧˇ ㄨㄟˊ ㄓˇ ˙ㄉㄜ ㄖㄣˊ ㄕㄨˋ'],
+  betwTip:['中間的人,不算他們兩個。','ㄓㄨㄥ ㄐㄧㄢ ˙ㄉㄜ ㄖㄣˊ ㄅㄨˊ ㄙㄨㄢˋ ㄊㄚ ˙ㄇㄣ ㄌㄧㄤˇ ˙ㄍㄜ'],
+  ride:['搭電梯','ㄉㄚ ㄉㄧㄢˋ ㄊㄧ'],goUp:['上樓','ㄕㄤˋ ㄌㄡˊ'],goDown:['下樓','ㄒㄧㄚˋ ㄌㄡˊ'],now:['現在在','ㄒㄧㄢˋ ㄗㄞˋ ㄗㄞˋ'],lou:['樓,','ㄌㄡˊ'],
+  upBy:['再往上搭','ㄗㄞˋ ㄨㄤˇ ㄕㄤˋ ㄉㄚ'],downBy:['再往下搭','ㄗㄞˋ ㄨㄤˇ ㄒㄧㄚˋ ㄉㄚ'],ceng:['層樓,會到幾樓?','ㄘㄥˊ ㄌㄡˊ ㄏㄨㄟˋ ㄉㄠˋ ㄐㄧˇ ㄌㄡˊ'],
+  from:['從','ㄘㄨㄥˊ'],to:['樓搭到','ㄌㄡˊ ㄉㄚ ㄉㄠˋ'],upQ:['樓,往上搭了幾層樓?','ㄌㄡˊ ㄨㄤˇ ㄕㄤˋ ㄉㄚ ˙ㄌㄜ ㄐㄧˇ ㄘㄥˊ ㄌㄡˊ'],
+  downQ:['樓,往下搭了幾層樓?','ㄌㄡˊ ㄨㄤˇ ㄒㄧㄚˋ ㄉㄚ ˙ㄌㄜ ㄐㄧˇ ㄘㄥˊ ㄌㄡˊ'],firstUp:['先往上搭','ㄒㄧㄢ ㄨㄤˇ ㄕㄤˋ ㄉㄚ'],thenDown:['層,再往下搭','ㄘㄥˊ ㄗㄞˋ ㄨㄤˇ ㄒㄧㄚˋ ㄉㄚ'],
+  louU:['樓','ㄌㄡˊ'],cengU:['層','ㄘㄥˊ'],
+  upTip:['往上搭是樓層變大,要用加的。','ㄨㄤˇ ㄕㄤˋ ㄉㄚ ㄕˋ ㄌㄡˊ ㄘㄥˊ ㄅㄧㄢˋ ㄉㄚˋ ㄧㄠˋ ㄩㄥˋ ㄐㄧㄚ ˙ㄉㄜ'],
+  downTip:['往下搭是樓層變小,要用減的。','ㄨㄤˇ ㄒㄧㄚˋ ㄉㄚ ㄕˋ ㄌㄡˊ ㄘㄥˊ ㄅㄧㄢˋ ㄒㄧㄠˇ ㄧㄠˋ ㄩㄥˋ ㄐㄧㄢˇ ˙ㄉㄜ'],
+  kidsAnd:['位小朋友和','ㄨㄟˋ ㄒㄧㄠˇ ㄆㄥˊ ˙ㄧㄡ ㄏㄢˋ'],balEach:['個氣球,每位小朋友發 1 個,','˙ㄍㄜ ㄑㄧˋ ㄑㄧㄡˊ ㄇㄟˇ ㄨㄟˋ ㄒㄧㄠˇ ㄆㄥˊ ˙ㄧㄡ ㄈㄚ ˙ㄍㄜ'],
+  enoughQ:['氣球夠不夠?','ㄑㄧˋ ㄑㄧㄡˊ ㄍㄡˋ ㄅㄨˊ ㄍㄡˋ'],extraQ:['氣球會多出幾個?','ㄑㄧˋ ㄑㄧㄡˊ ㄏㄨㄟˋ ㄉㄨㄛ ㄔㄨ ㄐㄧˇ ˙ㄍㄜ'],lackQ:['氣球還差幾個?','ㄑㄧˋ ㄑㄧㄡˊ ㄏㄞˊ ㄔㄚ ㄐㄧˇ ˙ㄍㄜ'],
+  o1:['夠,還有多的','ㄍㄡˋ ㄏㄞˊ ㄧㄡˇ ㄉㄨㄛ ˙ㄉㄜ'],o2:['剛好夠','ㄍㄤ ㄏㄠˇ ㄍㄡˋ'],o3:['不夠','ㄅㄨˊ ㄍㄡˋ'],
+  pairTip:['一個配一個,看哪一邊有多出來。','ㄧˊ ˙ㄍㄜ ㄆㄟˋ ㄧˊ ˙ㄍㄜ ㄎㄢˋ ㄋㄚˇ ㄧˋ ㄅㄧㄢ ㄧㄡˇ ㄉㄨㄛ ㄔㄨ ㄌㄞˊ'],
+  ke:['顆','ㄎㄜ'],more:['比較多','ㄅㄧˇ ㄐㄧㄠˋ ㄉㄨㄛ'],duo:['多','ㄉㄨㄛ'],shao:['少','ㄕㄠˇ'],
+  trueQ:['哪一句話是對的?','ㄋㄚˇ ㄧˊ ㄐㄩˋ ㄏㄨㄚˋ ㄕˋ ㄉㄨㄟˋ ˙ㄉㄜ'],falseQ:['哪一句話是錯的?','ㄋㄚˇ ㄧˊ ㄐㄩˋ ㄏㄨㄚˋ ㄕˋ ㄘㄨㄛˋ ˙ㄉㄜ'],
+  code:['號碼比','ㄏㄠˋ ㄇㄚˇ ㄅㄧˇ'],smallBal:['小的氣球,有些不見了。','ㄒㄧㄠˇ ˙ㄉㄜ ㄑㄧˋ ㄑㄧㄡˊ ㄧㄡˇ ㄒㄧㄝ ㄅㄨˊ ㄐㄧㄢˋ ˙ㄌㄜ'],
+  whichGone:['哪一個號碼不見了?','ㄋㄚˇ ㄧˊ ˙ㄍㄜ ㄏㄠˋ ㄇㄚˇ ㄅㄨˊ ㄐㄧㄢˋ ˙ㄌㄜ'],howManyGone:['不見的有幾個?','ㄅㄨˊ ㄐㄧㄢˋ ˙ㄉㄜ ㄧㄡˇ ㄐㄧˇ ˙ㄍㄜ'],
+  maxGone:['不見的號碼裡,最大的是多少?','ㄅㄨˊ ㄐㄧㄢˋ ˙ㄉㄜ ㄏㄠˋ ㄇㄚˇ ㄌㄧˇ ㄗㄨㄟˋ ㄉㄚˋ ˙ㄉㄜ ㄕˋ ㄉㄨㄛ ㄕㄠˇ'],
+  goneTip:['從小到大一個一個寫出來,再看少了哪些。','ㄘㄨㄥˊ ㄒㄧㄠˇ ㄉㄠˋ ㄉㄚˋ ㄧˊ ˙ㄍㄜ ㄧˊ ˙ㄍㄜ ㄒㄧㄝˇ ㄔㄨ ㄌㄞˊ ㄗㄞˋ ㄎㄢˋ ㄕㄠˇ ˙ㄌㄜ ㄋㄚˇ ㄒㄧㄝ'],
+  orderOK:['是從小到大排的','ㄕˋ ㄘㄨㄥˊ ㄒㄧㄠˇ ㄉㄠˋ ㄉㄚˋ ㄆㄞˊ ˙ㄉㄜ'],tf1:['前面有','ㄑㄧㄢˊ ˙ㄇㄧㄢ ㄧㄡˇ'],tf2:['個人,就是排在第','˙ㄍㄜ ㄖㄣˊ ㄐㄧㄡˋ ㄕˋ ㄆㄞˊ ㄗㄞˋ ㄉㄧˋ'],
+  tfGe:['個','˙ㄍㄜ'],tfUp:['樓往上搭','ㄌㄡˊ ㄨㄤˇ ㄕㄤˋ ㄉㄚ'],tfDown:['樓往下搭','ㄌㄡˊ ㄨㄤˇ ㄒㄧㄚˋ ㄉㄚ'],tfTo:['層樓,會到','ㄘㄥˊ ㄌㄡˊ ㄏㄨㄟˋ ㄉㄠˋ'],
+  tfBack:['個的人,後面有','˙ㄍㄜ ˙ㄉㄜ ㄖㄣˊ ㄏㄡˋ ˙ㄇㄧㄢ ㄧㄡˇ'],tfPeople:['個人','˙ㄍㄜ ㄖㄣˊ']};
+const E3_FRUIT=[{e:'🍒',n:['櫻桃','ㄧㄥ ㄊㄠˊ']},{e:'🍓',n:['草莓','ㄘㄠˇ ㄇㄟˊ']},{e:'🍎',n:['蘋果','ㄆㄧㄥˊ ㄍㄨㄛˇ']},{e:'🍊',n:['橘子','ㄐㄩˊ ˙ㄗ']},{e:'🍇',n:['葡萄','ㄆㄨˊ ˙ㄊㄠ']}];
+const E3_SHP={'🔺':'三角形','⭐':'星星','🔴':'圓形','🟦':'藍色方塊','🟩':'綠色方塊'}; // 唸題目的時候,圖案換成名字
+const e3He=(w,x)=>[x[0].replace(/他/g,w.g==='f'?'她':'他'),x[1]]; // 女生用「她」
+const e3Story=e=>`<div class="story">${e}</div>`;
+function e3Ten(type,h){ // 圈十數數:難題是混在一起只數一種、可以圈幾圈、圈完還剩幾個
+  const e=pick(['🍎','🌷','🍬','✏️','🐟']),teach=n=>[[E3.tenTip],[n,TT.has,Math.floor(n/10),TT.h10,'、',n%10,TT.h1,'。']];
+  if(!h){const n=R(11,30);return num(Z(E3.ten),emoRow(e,n),n,type,{say:E3.ten[0],ds:[1,10],teach:teach(n)})}
+  const k=R(0,2);let n=R(11,29);if(n%10===0)n++;
+  const flat=`<div class="emo"><span class="wrapok">${Array(n).fill(e).join('')}</span></div>`;
+  if(k===0){const [x,...o]=shuffle(['🍎','🍊','🍐','🍓']),m=R(11,20),list=shuffle([...Array(m).fill(x),...Array.from({length:R(6,10)},()=>pick(o))]),p=line([E3.only,x,E3.hasQ]);
+    return num(p.h,`<div class="emo"><span class="wrapok">${list.join('')}</span></div>`,m,type,{say:p.say,ds:[1,2],teach:teach(m)})}
+  const tens=Math.floor(n/10),ones=n%10;
+  if(k===1)return num(Z(E3.circles),flat,tens,type,{say:E3.circles[0],ds:[1,2],wrong:ones!==tens?[ones]:[],teach:teach(n)});
+  return num(Z(E3.leftOver),flat,ones,type,{say:E3.leftOver[0],ds:[1,2],wrong:ones!==tens?[tens]:[],teach:teach(n)});
+}
+function e3Seq(type,h){ // 按照順序填:難題是倒著數、兩個兩個數、前一個和後一個、比幾大幾小
+  const q=(v,ans,say,teach)=>num(Z(E3.whatQ),expr(v),ans,type,{say,ds:[1,2],teach});
+  if(!h){const a=R(11,26);return q(`${a}, ${a+1}, ?, ${a+3}`,a+2,`${a}、${a+1}、問號、${a+3},問號是多少`,[[TT.eachMore,1,'。']])}
+  const k=R(0,3);
+  if(k===0){const a=R(16,30);return q(`${a}, ${a-1}, ${a-2}, ?, ${a-4}`,a-3,`${a}、${a-1}、${a-2}、問號、${a-4},問號是多少`,[[DF.eachLess,1,'。'],[`${a-2} − 1 = ${a-3}`]])}
+  if(k===1){const down=R(0,1),a=down?R(20,30):R(10,22),s=down?-2:2;
+    return q(`${a}, ${a+s}, ?, ${a+3*s}`,a+2*s,`${a}、${a+s}、問號、${a+3*s},問號是多少`,[[down?DF.eachLess:TT.eachMore,2,'。'],[`${a+s} ${down?'−':'+'} 2 = ${a+2*s}`]])}
+  if(k===2){const n=R(12,29),next=R(0,1),ans=next?n+1:n-1,p=line([n,next?E3.nextQ:E3.prevQ]);
+    return num(p.h,'',ans,type,{say:p.say,ds:[1,2],wrong:[next?n-1:n+1],teach:[[`${n} ${next?'+':'−'} 1 = ${ans}`]]})}
+  const n=R(13,26),d=R(2,4),big=R(0,1),ans=big?n+d:n-d,p=line([E1.bi,n,big?E3.big:E3.small,d,E3.deNum]);
+  return num(p.h,'',ans,type,{say:p.say,ds:[1,2],wrong:[big?n-d:n+d],teach:[[`${n} ${big?'+':'−'} ${d} = ${ans}`]]});
+}
+function e3Fill(type,h){ // 把多的畫掉、不夠的補上:難題是分兩次畫,還要再畫幾個
+  if(!h){const it=pick(ITEMS),t=R(12,25),more=R(0,1),d=more?t+R(2,5):t-R(2,6),p=line([E3.need,t,it.m,it.n,C,more?E3.cross:E3.add]),ans=Math.abs(d-t);
+    return num(p.h,emoRow(it.e,d),ans,type,{say:p.say,ds:[1,2],calc:more?`${d} − ${t} = ${ans}`:`${t} − ${d} = ${ans}`,teach:[[E3.cntFirst]]})}
+  const w=someone(),t=R(15,30),a=R(4,t-8),b=R(2,t-a-2),ans=t-a-b,p=line([w,E3.wantDraw,t,E3.circ,C,E3.drew,a,E3.again,b,E3.still]);
+  return num(p.h,e3Story('✏️⭕'),ans,type,{say:p.say,ds:[1,2],wrong:[t-a,t-b].filter(x=>x!==ans),calc:`${t} − ${a} − ${b} = ${ans}`,teach:[[E3.drewTip],[`${a} + ${b} = ${a+b}`],[`${t} − ${a+b} = ${ans}`]]});
+}
+function e3Order(type,h){ // 從小到大排:難題是 4 個數、從大到小、放 12 和 21 這種十位個位對調的陷阱
+  const n=h?4:3,xs=new Set();if(h&&R(0,1))xs.add(12).add(21);while(xs.size<n)xs.add(R(10,30));
+  const list=shuffle([...xs]),desc=h&&R(0,1),sorted=[...list].sort((a,b)=>desc?b-a:a-b),head=desc?E3.desc:E3.asc,v=`<div class="expr sm">${list.join('、')}</div>`;
+  if(type==='c'){
+    const good=sorted.join('、'),wrong=new Set();
+    while(wrong.size<2){const s=[...sorted],i=R(0,n-2);[s[i],s[i+1]]=[s[i+1],s[i]];wrong.add(s.join('、'))}
+    const p=line([head,E3.rightQ]);
+    return lab(p.h,v,shuffle([good,...wrong]).map(x=>({h:x,ok:x===good})),{say:p.say,teach:[[TT.cmp2],[good]]});
+  }
+  const k=R(1,n),p=line([head,E3.kth1,k,E3.kth2]);
+  return num(p.h,v,sorted[k-1],type,{say:p.say,ds:[1,2],wrong:[list[k-1]].filter(x=>x!==sorted[k-1]),teach:[[TT.cmp2],[sorted.join('、')]]});
+}
+function e3Pos(type,h){ // 圖形排第幾個:難題是後面有幾個、從右邊數、某一種圖形一共有幾個
+  const n=R(12,16),row=Array.from({length:n},()=>pick(['🔴','⭐','🟦','🟩'])),i=R(3,n-4);row[i]='🔺';
+  const v=`<div class="emo ord"><span>${Z(ORD.l1)}👈</span><span class="wrapok">${row.join('')}</span></div>`;
+  const go=(parts,ans,wrong,teach)=>{const p=line(parts);return num(p.h,v,ans,type,{say:p.say.replace(/🔺|⭐/g,m=>E3_SHP[m]),ds:[1,2],wrong,teach})};
+  const k=R(0,2);
+  if(!h){
+    if(k===0)return go([E3.fromL,'🔺',E3.rank],i+1,[i],[[E3.posTip],[`${i} + 1 = ${i+1}`]]);
+    if(k===1)return go(['🔺',E3.frontS],i,[i+1],[[E3.posTip]]);
+    return go([E3.allS],n,[n-1],[[TT.five]]);
+  }
+  if(k===0)return go(['🔺',E3.backS],n-i-1,[n-i],[[`${n} − ${i+1} = ${n-i-1}`]]);
+  if(k===1)return go([E3.fromR,'🔺',E3.rank],n-i,[i+1],[[`${n} − ${i+1} = ${n-i-1}`],[`${n-i-1} + 1 = ${n-i}`]]);
+  const c=row.filter(x=>x==='⭐').length;
+  if(c<2)return go(['🔺',E3.backS],n-i-1,[n-i],[[`${n} − ${i+1} = ${n-i-1}`]]);
+  return go(['⭐',E3.howMany],c,[c+1],[[TT.five]]);
+}
+function e3Rank(type,h){ // 跳繩名次表:難題是兩個名次合起來、第一名多幾下、和媽媽比
+  const ps=[];while(ps.length<5){const w=someone();if(!ps.includes(w))ps.push(w)}
+  let c=R(14,20);const cs=[c];for(let i=1;i<5;i++){c-=c>8?R(1,3):1;cs.push(c)}
+  const v=`<table class="rktab"><tr><td colspan="5">${Z(E3.rope)}</td></tr><tr>${ps.map(w=>`<td>${Z(w)}</td>`).join('')}</tr>
+    <tr>${cs.map(x=>`<td>${Z(E3.tiao)} ${x} ${Z(E3.xia)}</td>`).join('')}</tr><tr>${cs.map((_,i)=>`<td>${Z(E3.di)} ${i+1} ${Z(E3.ming)}</td>`).join('')}</tr></table>`;
+  const xia=Z(E3.xia),go=(parts,ans,o)=>{const p=line(parts);return num(p.h,v,ans,type,Object.assign({say:p.say,ds:[1,2],teach:[[E3.rankTip]]},o))};
+  if(!h){const i=R(0,4);
+    return R(0,1)?go([ps[i],E3.rankQ],i+1,{wrong:[i+2>5?i:i+2]}):go([E3.di,i+1,E3.jumpedQ],cs[i],{unit:xia,wrong:[cs[(i+1)%5]]})}
+  const k=R(0,2);
+  if(k===0){const [i,j]=pick([[3,4],[2,4],[2,3]]).filter(()=>1),s=cs[i]+cs[j];
+    if(s<=30)return go([E3.di,i+1,E3.ming,E1.and,E3.di,j+1,E3.joinQ],s,{unit:xia,calc:`${cs[i]} + ${cs[j]} = ${s}`,teach:[[E3.rankTip],[`${cs[i]} + ${cs[j]} = ${s}`]]})}
+  if(k<=1){const j=R(2,4),d=cs[0]-cs[j];return go([E3.di,1,E3.ming,E1.bi,E3.di,j+1,E3.moreQ],d,{unit:xia,wrong:[d+1],calc:`${cs[0]} − ${cs[j]} = ${d}`,teach:[[E3.rankTip],[`${cs[0]} − ${cs[j]} = ${d}`]]})}
+  const i=R(0,4),w=ps[i],m=Math.max(3,cs[i]+pick([-3,-2,-1,1,2,3]));
+  if(type==='c'){const p=line([w,E3.mom,m,E3.xiaC,w,E1.and,E3.mama,E3.whoQ]),mom=[w[0]+'的媽媽',w[1]+' ˙ㄉㄜ ㄇㄚ ˙ㄇㄚ'];
+    const q=lab(p.h,v,[{h:Z(w),s:w[0],ok:cs[i]>m},{h:Z(mom),s:mom[0],ok:m>cs[i]}],{say:p.say,teach:[[w,E3.tiao,cs[i],E3.xia,'、',E3.mama,E3.tiao,m,E3.xia,'。']]});
+    q.opts=[{h:Z(w),s:w[0],ok:cs[i]>m},{h:Z(mom),s:mom[0],ok:m>cs[i]}];return q}
+  const d=Math.abs(m-cs[i]);
+  return go([w,E3.mom,m,E3.xiaC,E3.diffQ],d,{unit:xia,wrong:[d+1],calc:`${Math.max(m,cs[i])} − ${Math.min(m,cs[i])} = ${d}`,teach:[[w,E3.tiao,cs[i],E3.xia,'。'],[`${Math.max(m,cs[i])} − ${Math.min(m,cs[i])} = ${d}`]]});
+}
+function e3Take(type,h){ // 發名片:難題是發兩次、反過來問原來有幾張、發出去又收回
+  const w=someone(),n=R(15,30),zh=E3.zhang,st=e3Story('📇'),go=(parts,ans,o)=>{const p=line(parts);return num(p.h,st,ans,type,Object.assign({unit:Z(zh),say:p.say,ds:[1,2]},o))};
+  if(!h)return go([w,W.has,n,zh,E3.card,C,E3.give,1,zh,C,E3.leftQ,zh,Q],n-1,{wrong:[n+1],calc:`${n} − 1 = ${n-1}`,teach:[[E3.takeTip]]});
+  const k=R(0,2);
+  if(k===0){const a=R(1,3),b=R(1,3),r=n-a-b;
+    return go([w,W.has,n,zh,E3.card,C,E3.give,a,zh,C,E3.giveAgain,b,zh,C,E3.leftQ,zh,Q],r,{wrong:[n-a],calc:`${n} − ${a} − ${b} = ${r}`,teach:[[E3.takeTip],[`${n} − ${a} = ${n-a}`],[`${n-a} − ${b} = ${r}`]]})}
+  if(k===1){const x=R(12,26);
+    return go([w,E3.twice,x,zh,E3.card,C,E3.orig,zh,Q],x+2,{wrong:[x-2,x+1],calc:`${x} + 2 = ${x+2}`,teach:[[E2.origTip],[`${x} + 1 + 1 = ${x+2}`]]})}
+  const a=R(2,5),b=R(1,a-1),r=n-a+b;
+  return go([w,W.has,n,zh,E3.card,C,E3.give,a,zh,C,E3.getBack,b,zh,C,E3.nowQ,zh,Q],r,{wrong:[n-a-b],calc:`${n} − ${a} + ${b} = ${r}`,teach:[[E2.inOrder],[`${n} − ${a} = ${n-a}`],[`${n-a} + ${b} = ${r}`]]});
+}
+function e3Line(type,h){ // 排隊:難題是前面/後面有幾個人、前一個和後一個是第幾個、兩個人中間有幾個人
+  const w=someone(),st=e3Story('🧍‍♀️🧍🧍‍♀️🧍'),go=(parts,ans,o)=>{const p=line(parts);return num(p.h,st,ans,type,Object.assign({say:p.say,ds:[1,2]},o))};
+  if(!h){const f=R(5,20);return go([w,E3.frontHas,f,e3He(w,E3.lineRankQ)],f+1,{wrong:[f],calc:`${f} + 1 = ${f+1}`,teach:[[E3.selfTip]]})}
+  const k=R(0,3);
+  if(k===0){const N=R(15,30),kk=R(3,N-2),back=R(0,1),ans=back?N-kk:kk-1;
+    return go([N,E3.kids,w,E3.at,kk,E3.geC,e3He(w,back?E3.backQ:E3.frontQ)],ans,{wrong:back?[N-kk+1]:[kk],calc:back?`${N} − ${kk} = ${ans}`:`${kk} − 1 = ${ans}`,teach:[[back?E3.backTip:E3.frontTip]]})}
+  if(k===1){const kk=R(5,25),back=R(0,1),ans=back?kk+1:kk-1;
+    return go([w,E3.at,kk,E3.geC,e3He(w,back?E3.oneBack:E3.oneFront)],ans,{wrong:[back?kk-1:kk+1],teach:[[`${kk} ${back?'+':'−'} 1 = ${ans}`]]})}
+  if(k===2){const [w1,w2]=twoPeople(),a=R(2,12),b=a+R(3,10),ans=b-a-1,they=w1.g==='f'&&w2.g==='f'?['她們中間有幾個人?',E3.betw[1]]:E3.betw;
+    return go([w1,E3.at,a,E3.geC,w2,E3.at,b,E3.geC,they],ans,{wrong:[b-a],calc:`${b} − ${a} − 1 = ${ans}`,teach:[[E3.betwTip],[`${b} − ${a} = ${b-a}`],[`${b-a} − 1 = ${ans}`]]})}
+  const a=R(5,14),b=R(5,14);
+  return wp(type,'🧍‍♀️🧍🧍‍♀️🧍',a+b+1,W.ren,`${a} + 1 + ${b}`,[1,2],TT.wQueue,[W.queue,C,w,W.front,a,W.people,C,W.back,b,W.people,C,W.howMany,Q]);
+}
+function e3Floor(type,h){ // 搭電梯:難題是從幾樓到幾樓搭了幾層、先上再下
+  const w=someone(),st=e3Story('🛗'),go=(parts,ans,o)=>{const p=line(parts);return num(p.h,st,ans,type,Object.assign({say:p.say,ds:[1,2]},o))};
+  if(!h){const up=R(0,1),f=up?R(5,25):R(10,30),d=R(2,5),r=up?f+d:f-d;
+    return go([w,E3.ride,up?E3.goUp:E3.goDown,C,E3.now,f,E3.lou,up?E3.upBy:E3.downBy,d,E3.ceng],r,{unit:Z(E3.louU),wrong:[up?f-d:f+d],calc:`${f} ${up?'+':'−'} ${d} = ${r}`,teach:[[up?E3.upTip:E3.downTip]]})}
+  if(R(0,1)){const up=R(0,1),x=R(5,20),y=x+R(3,9),[f,g]=up?[x,y]:[y,x],d=y-x;
+    return go([w,E3.ride,C,E3.from,f,E3.to,g,up?E3.upQ:E3.downQ],d,{unit:Z(E3.cengU),wrong:[d+1],calc:`${y} − ${x} = ${d}`,teach:[[`${y} − ${x} = ${d}`]]})}
+  const f=R(10,22),a=R(3,8),b=R(2,9),r=f+a-b;
+  return go([w,E3.ride,C,E3.now,f,E3.lou,E3.firstUp,a,E3.thenDown,b,E3.ceng],r,{unit:Z(E3.louU),wrong:[f-a+b],calc:`${f} + ${a} − ${b} = ${r}`,teach:[[E2.inOrder],[`${f} + ${a} = ${f+a}`],[`${f+a} − ${b} = ${r}`]]});
+}
+function e3Pair(type,h){ // 一個配一個夠不夠:難題是數字大、不畫圖、問多幾個或差幾個
+  const a=h?R(11,30):R(6,12);let b=h?R(11,30):R(6,12);
+  if(type==='c'&&R(0,4)===0)b=a;if(type==='f'&&a===b)b=a>15?a-R(1,3):a+R(1,3);
+  const v=h?e3Story('🧒🎈'):emoRow('🧒',a)+emoRow('🎈',b),head=[W.has,a,E3.kidsAnd,b,E3.balEach];
+  const cmp=a===b?[`${a} = ${b}`]:[a,E1.bi,b,a<b?E3.small:E3.big,'。'];
+  if(type==='c'){const p=line([...head,E3.enoughQ]),opts=[{h:Z(E3.o1),s:E3.o1[0],ok:b>a},{h:Z(E3.o2),s:E3.o2[0],ok:b===a},{h:Z(E3.o3),s:E3.o3[0],ok:b<a}];
+    const q=lab(p.h,v,opts,{say:p.say,teach:[[E3.pairTip],cmp]});q.opts=opts;return q}
+  const d=Math.abs(a-b),p=line([...head,b>a?E3.extraQ:E3.lackQ]);
+  return num(p.h,v,d,type,{say:p.say,ds:[1,2],wrong:[d+1],calc:`${Math.max(a,b)} − ${Math.min(a,b)} = ${d}`,teach:[[E3.pairTip],cmp]});
+}
+function e3Say(h){ // 哪一句話是對的(難題可能問哪一句是錯的,或是「多幾顆」要算對)
+  const [A,B]=shuffle(E3_FRUIT).slice(0,2),x=R(10,27),y=x+R(1,3),m=E3.ke;
+  const T1=[[y,m,B.n,E3.more],[x,E1.bi,y,E3.small],[A.n,E1.bi,B.n,E3.shao]],F1=[[x,m,A.n,E3.more],[x,E1.bi,y,E3.big],[B.n,E1.bi,A.n,E3.shao],[y,E1.bi,x,E3.small]];
+  if(h){T1.push([B.n,E1.bi,A.n,E3.duo,y-x,m]);F1.push([B.n,E1.bi,A.n,E3.duo,y-x+1,m],[A.n,E1.bi,B.n,E3.duo,y-x,m])}
+  const askFalse=h&&R(0,1),[good,bad]=askFalse?[F1,T1]:[T1,F1];
+  const opts=[pick(good),...shuffle(bad).slice(0,2)].map((parts,i)=>{const l=line(parts);return {h:l.h,s:l.say,ok:i===0}});
+  const p=line([x,m,A.n,'、',y,m,B.n,C,askFalse?E3.falseQ:E3.trueQ]);
+  return lab(p.h,`<div class="story">${A.e}${B.e}</div>`,opts,{say:p.say,teach:[[x,E1.bi,y,E3.small,'。'],[B.n,E1.bi,A.n,E3.duo,y-x,m,'。']]});
+}
+function e3Gone(type,h){ // 不見的號碼:難題是不見好幾個,問有幾個不見、最大的是多少
+  const lo=R(10,19),hi=lo+R(8,11),all=[];for(let x=lo+1;x<hi;x++)all.push(x);
+  const gone=shuffle([...all]).slice(0,h?R(2,3):1).sort((a,b)=>a-b),seen=shuffle(all.filter(x=>!gone.includes(x)));
+  const v=`<div class="emo"><span class="wrapok">${seen.map(x=>`<span class="nbal">🎈<b>${x}</b></span>`).join('')}</span></div>`,head=[E3.code,lo,E1.big,hi,E3.smallBal];
+  const teach=[[E3.goneTip],[all.join('、')]];
+  if(type==='c'){const ans=pick(gone),opts=[ans,pick(seen),pick([lo,hi])],p=line([...head,E3.whichGone]);
+    return lab(p.h,v,shuffle(opts).map(x=>({h:String(x),ok:x===ans})),{say:p.say,teach})}
+  if(!h){const p=line([...head,E3.whichGone]);return num(p.h,v,gone[0],type,{say:p.say,ds:[1,2],teach})}
+  const many=R(0,1),p=line([...head,many?E3.howManyGone:E3.maxGone]);
+  return num(p.h,v,many?gone.length:gone[gone.length-1],type,{say:p.say,ds:[1,2],wrong:many?[gone.length+1]:[hi],teach:[...teach,[gone.join('、')]]});
+}
+function e3TF(){ // 是非題:十位和個位、排順序、前面幾個人排第幾、搭電梯、後面還有幾個人
+  const truth=R(0,1)===1,hard=Math.random()<E1_HARD,k=R(0,6),off=()=>hard?pick([-1,1]):pick([-3,-2,2,3]);let parts,v='',teach;
+  if(k===0){const n=R(11,30),a=Math.floor(n/10),b=n%10;let [x,y]=[a,b];if(!truth){if(hard&&a!==b)[x,y]=[b,a];else y=b===9?b-1:b+1}
+    parts=[n,E2.is,x,E2.ten,y,E2.one];teach=[[n,TT.has,a,TT.h10,'、',b,TT.h1,'。']]}
+  else if(k===1){const xs=new Set();if(hard&&R(0,1))xs.add(12).add(21);while(xs.size<3)xs.add(R(10,30));const s=[...xs].sort((p,q)=>p-q);let show=[...s];
+    if(!truth){const i=R(0,1);[show[i],show[i+1]]=[show[i+1],show[i]]}
+    parts=[show.join('、'),E3.orderOK];teach=[[TT.cmp2],[s.join('、')]]}
+  else if(k===2){const f=R(5,20);let m=f+1;if(!truth)m=hard?f:f+1+pick([1,2]);
+    parts=[E3.tf1,f,E3.tf2,m,E3.tfGe];teach=[[E3.selfTip],[`${f} + 1 = ${f+1}`]]}
+  else if(k===3){const up=R(0,1),f=up?R(6,24):R(10,28),d=R(2,6),r=up?f+d:f-d;let m=r;if(!truth){do{m=hard?(up?f-d:f+d):r+off()}while(m===r||m<1)}
+    parts=[f,up?E3.tfUp:E3.tfDown,d,E3.tfTo,m,E3.louU];teach=[[up?E3.upTip:E3.downTip],[`${f} ${up?'+':'−'} ${d} = ${r}`]]}
+  else if(k===5){const a=R(5,20),b=a+R(3,9),r=b-a+1;let m=r;if(!truth)m=hard?b-a:r+pick([1,2]); // 頁數頭尾都算
+    parts=[E3H.read,a,E3H.readTo,b,E3H.tfPages,m,E3H.ye];teach=[[E3H.bothTip],[`${b} − ${a} + 1 = ${r}`]]}
+  else if(k===6){const b=R(11,19),r=10+b;let m=r;if(!truth)m=hard?1+b:r+pick([-1,1]); // 1 個十和十幾個一
+    parts=[1,E2.ten,b,E2.one,E2.is,m];teach=[[`10 + ${b} = ${r}`]]}
+  else{const N=R(15,30),kk=R(3,N-2),r=N-kk;let m=r;if(!truth)m=hard?r+1:r+pick([-2,2]);
+    parts=[N,E3.kids,E3.at,kk,E3.tfBack,m,E3.tfPeople];teach=[[E3.backTip],[`${N} − ${kk} = ${r}`]]}
+  const p=line(parts),opts=[{h:'○ '+Z(EXAM_T.yes),ok:truth},{h:'✕ '+Z(EXAM_T.no),ok:!truth}],q=lab(p.h+'。',v,opts,{say:p.say+',對還是錯',teach});q.opts=opts;
+  return q;
+}
+/* ---- 活用題(2026-11-27 加):把「30 以內的數」放進生活情境,要多想一步 ----
+   十個裝一盒、數字卡排兩位數、猜數謎、日期和頁數(頭尾都要算) */
+const E3H={zy1:['裝一','ㄓㄨㄤ ㄧˋ'],canFull:['可以裝滿幾','ㄎㄜˇ ㄧˇ ㄓㄨㄤ ㄇㄢˇ ㄐㄧˇ'],moreTo:['還要再幾','ㄏㄞˊ ㄧㄠˋ ㄗㄞˋ ㄐㄧˇ'],
+  toFull:[',才能再裝滿一','ㄘㄞˊ ㄋㄥˊ ㄗㄞˋ ㄓㄨㄤ ㄇㄢˇ ㄧˋ'],
+  boxTip:['裝滿一盒就是 1 個十。','ㄓㄨㄤ ㄇㄢˇ ㄧˋ ㄏㄜˊ ㄐㄧㄡˋ ㄕˋ ˙ㄍㄜ ㄕˊ'],
+  cards:['用這幾張數字卡,選兩張排成兩位數,','ㄩㄥˋ ㄓㄜˋ ㄐㄧˇ ㄓㄤ ㄕㄨˋ ㄗˋ ㄎㄚˇ ㄒㄩㄢˇ ㄌㄧㄤˇ ㄓㄤ ㄆㄞˊ ㄔㄥˊ ㄌㄧㄤˇ ㄨㄟˋ ㄕㄨˋ'],
+  under30:['要比 30 小,','ㄧㄠˋ ㄅㄧˇ ㄒㄧㄠˇ'],maxQ:['最大是多少?','ㄗㄨㄟˋ ㄉㄚˋ ㄕˋ ㄉㄨㄛ ㄕㄠˇ'],minQ:['最小是多少?','ㄗㄨㄟˋ ㄒㄧㄠˇ ㄕˋ ㄉㄨㄛ ㄕㄠˇ'],
+  cntQ:['一共可以排出幾個?','ㄧˊ ㄍㄨㄥˋ ㄎㄜˇ ㄧˇ ㄆㄞˊ ㄔㄨ ㄐㄧˇ ˙ㄍㄜ'],zeroTip:['0 不能放在十位。','ㄅㄨˋ ㄋㄥˊ ㄈㄤˋ ㄗㄞˋ ㄕˊ ㄨㄟˋ'],
+  bigTip:['要最大,十位放大的數。','ㄧㄠˋ ㄗㄨㄟˋ ㄉㄚˋ ㄕˊ ㄨㄟˋ ㄈㄤˋ ㄉㄚˋ ˙ㄉㄜ ㄕㄨˋ'],smallTip:['要最小,十位放小的數。','ㄧㄠˋ ㄗㄨㄟˋ ㄒㄧㄠˇ ㄕˊ ㄨㄟˋ ㄈㄤˋ ㄒㄧㄠˇ ˙ㄉㄜ ㄕㄨˋ'],
+  listTip:['一個一個排出來,不要漏掉。','ㄧˊ ˙ㄍㄜ ㄧˊ ˙ㄍㄜ ㄆㄞˊ ㄔㄨ ㄌㄞˊ ㄅㄨˊ ㄧㄠˋ ㄌㄡˋ ㄉㄧㄠˋ'],
+  iBi:['我比','ㄨㄛˇ ㄅㄧˇ'],smallC:['小,','ㄒㄧㄠˇ'],onesIs:['個位是','ㄍㄜˋ ㄨㄟˋ ㄕˋ'],whoAmI:['我是多少?','ㄨㄛˇ ㄕˋ ㄉㄨㄛ ㄕㄠˇ'],
+  myTen:['我的十位是','ㄨㄛˇ ˙ㄉㄜ ㄕˊ ㄨㄟˋ ㄕˋ'],onesMore:['個位比十位多','ㄍㄜˋ ㄨㄟˋ ㄅㄧˇ ㄕˊ ㄨㄟˋ ㄉㄨㄛ'],onesLess:['個位比十位少','ㄍㄜˋ ㄨㄟˋ ㄅㄧˇ ㄕˊ ㄨㄟˋ ㄕㄠˇ'],
+  smallNum:['小的數,一共有幾個?','ㄒㄧㄠˇ ˙ㄉㄜ ㄕㄨˋ ㄧˊ ㄍㄨㄥˋ ㄧㄡˇ ㄐㄧˇ ˙ㄍㄜ'],iAt:['我在','ㄨㄛˇ ㄗㄞˋ'],
+  midSame:['中間,十位和個位一樣,','ㄓㄨㄥ ㄐㄧㄢ ㄕˊ ㄨㄟˋ ㄏㄢˋ ㄍㄜˋ ㄨㄟˋ ㄧˊ ㄧㄤˋ'],
+  notEnds:['不算頭和尾的兩個數。','ㄅㄨˊ ㄙㄨㄢˋ ㄊㄡˊ ㄏㄢˋ ㄨㄟˇ ˙ㄉㄜ ㄌㄧㄤˇ ˙ㄍㄜ ㄕㄨˋ'],
+  today:['今天是','ㄐㄧㄣ ㄊㄧㄢ ㄕˋ'],haoC:['號,','ㄏㄠˋ'],again:['再過','ㄗㄞˋ ㄍㄨㄛˋ'],daysQ:['天是幾號?','ㄊㄧㄢ ㄕˋ ㄐㄧˇ ㄏㄠˋ'],
+  agoQ:['天前是幾號?','ㄊㄧㄢ ㄑㄧㄢˊ ㄕˋ ㄐㄧˇ ㄏㄠˋ'],hao:['號','ㄏㄠˋ'],tian:['天','ㄊㄧㄢ'],ye:['頁','ㄧㄝˋ'],
+  read:['從第','ㄘㄨㄥˊ ㄉㄧˋ'],readTo:['頁看到第','ㄧㄝˋ ㄎㄢˋ ㄉㄠˋ ㄉㄧˋ'],pagesQ:['頁,一共看了幾頁?','ㄧㄝˋ ㄧˊ ㄍㄨㄥˋ ㄎㄢˋ ˙ㄌㄜ ㄐㄧˇ ㄧㄝˋ'],
+  camp:['露營從','ㄌㄨˋ ㄧㄥˊ ㄘㄨㄥˊ'],haoTo:['號到','ㄏㄠˋ ㄉㄠˋ'],daysAll:['號,一共有幾天?','ㄏㄠˋ ㄧˊ ㄍㄨㄥˋ ㄧㄡˇ ㄐㄧˇ ㄊㄧㄢ'],
+  bothTip:['第一頁和最後一頁都要算進去,所以要再加 1。','ㄉㄧˋ ㄧ ㄧㄝˋ ㄏㄢˋ ㄗㄨㄟˋ ㄏㄡˋ ㄧˊ ㄧㄝˋ ㄉㄡ ㄧㄠˋ ㄙㄨㄢˋ ㄐㄧㄣˋ ㄑㄩˋ ㄙㄨㄛˇ ㄧˇ ㄧㄠˋ ㄗㄞˋ ㄐㄧㄚ'],
+  dayTip:['第一天和最後一天都要算進去,所以要再加 1。','ㄉㄧˋ ㄧ ㄊㄧㄢ ㄏㄢˋ ㄗㄨㄟˋ ㄏㄡˋ ㄧˋ ㄊㄧㄢ ㄉㄡ ㄧㄠˋ ㄙㄨㄢˋ ㄐㄧㄣˋ ㄑㄩˋ ㄙㄨㄛˇ ㄧˇ ㄧㄠˋ ㄗㄞˋ ㄐㄧㄚ'],
+  seat:['班上的座號是 1 號到','ㄅㄢ ㄕㄤˋ ˙ㄉㄜ ㄗㄨㄛˋ ㄏㄠˋ ㄕˋ ㄏㄠˋ ㄉㄠˋ'],seatBi:['號,座號比','ㄏㄠˋ ㄗㄨㄛˋ ㄏㄠˋ ㄅㄧˇ'],
+  seatQ:['號大的有幾個人?','ㄏㄠˋ ㄉㄚˋ ˙ㄉㄜ ㄧㄡˇ ㄐㄧˇ ˙ㄍㄜ ㄖㄣˊ'],
+  tfPages:['頁,一共看了','ㄧㄝˋ ㄧˊ ㄍㄨㄥˋ ㄎㄢˋ ˙ㄌㄜ']};
+const E3_BOX=[{e:'✏️',n:['鉛筆','ㄑㄧㄢ ㄅㄧˇ'],m:['枝','ㄓ'],b:['盒','ㄏㄜˊ'],be:'📦'},
+  {e:'🥚',n:['雞蛋','ㄐㄧ ㄉㄢˋ'],m:['顆','ㄎㄜ'],b:['盒','ㄏㄜˊ'],be:'📦'},
+  {e:'🍬',n:['糖果','ㄊㄤˊ ㄍㄨㄛˇ'],m:['顆','ㄎㄜ'],b:['包','ㄅㄠ'],be:'🛍️'}];
+function e3Bundle(type,h){ // 十個裝一盒:一般題是幾盒和幾個;難題是 1 盒和十幾個、可以裝滿幾盒、還差幾個才能再裝滿一盒
+  const it=pick(E3_BOX),head=[it.n,10,it.m,E3H.zy1,it.b,C],tt=n=>[n,TT.has,Math.floor(n/10),TT.h10,'、',n%10,TT.h1,'。'];
+  const k=h?R(0,2):-1;
+  if(k<1){const a=k===0?1:R(1,2),b=k===0?R(11,19):R(1,9),n=a*10+b,p=line([...head,W.has,a,it.b,E1.and,b,it.m,C,W.total,it.m,Q]);
+    return num(p.h,e3Story(it.be.repeat(a))+emoRow(it.e,b),n,type,
+      {unit:Z(it.m),say:p.say,ds:[1,10],wrong:k===0?[a+b]:[],calc:`${a*10} + ${b} = ${n}`,teach:[[E3H.boxTip],[`${a*10} + ${b} = ${n}`]]})}
+  let n=R(11,29);if(n%10===0)n++;
+  const ones=n%10,p=line(k===1?[W.has,n,it.m,it.n,C,...head,E3H.canFull,it.b,Q]:[W.has,n,it.m,it.n,C,...head,E3H.moreTo,it.m,E3H.toFull,it.b,Q]);
+  if(k===1)return num(p.h,e3Story(it.e+it.be),Math.floor(n/10),type,{unit:Z(it.b),say:p.say,ds:[1,2],wrong:[ones],teach:[[E3H.boxTip],tt(n)]});
+  return num(p.h,e3Story(it.e+it.be),10-ones,type,{unit:Z(it.m),say:p.say,ds:[1,2],wrong:[ones],calc:`10 − ${ones} = ${10-ones}`,teach:[[E3H.boxTip],tt(n),[`10 − ${ones} = ${10-ones}`]]});
+}
+function e3Card(type,h){ // 數字卡排兩位數:最大、最小、可以排出幾個;難題會有 0(不能放十位)和「要比 30 小」
+  let cards,list;
+  do{const s=new Set([pick([1,2])]);if(h&&R(0,1))s.add(0);while(s.size<3)s.add(R(h?0:1,9));cards=[...s].sort((a,b)=>a-b);
+    list=[];for(const a of cards)for(const b of cards)if(a!==b&&a!==0&&a*10+b<30)list.push(a*10+b);list.sort((a,b)=>a-b)}while(list.length<2);
+  const cap=cards.some(a=>a>=3),v=`<div class="expr">${cards.map(d=>`<b class="e3card">${d}</b>`).join('')}</div>`,head=[E3H.cards,...(cap?[E3H.under30]:[])];
+  const k=h?R(0,2):R(0,1),mx=list[list.length-1],mn=list[0];
+  if(k===0){const p=line([...head,E3H.maxQ]);return num(p.h,v,mx,type,{say:p.say,ds:[1,10],wrong:[mx%10*10+(mx/10|0)].filter(x=>x!==mx&&x>9),teach:[[E3H.bigTip],[list.join('、')]]})}
+  if(k===1){const p=line([...head,E3H.minQ]);return num(p.h,v,mn,type,{say:p.say,ds:[1,10],wrong:cards.includes(0)?[cards[1]]:[mn%10*10+(mn/10|0)],teach:[[E3H.smallTip],...(cards.includes(0)?[[E3H.zeroTip]]:[]),[list.join('、')]]})}
+  const p=line([...head,E3H.cntQ]);
+  return num(p.h,v,list.length,type,{say:p.say,ds:[1,2],teach:[[E3H.listTip],...(cards.includes(0)?[[E3H.zeroTip]]:[]),[list.join('、')]]});
+}
+function e3Guess(type,h){ // 猜數謎:一般題是十位和個位的線索;難題是夾在兩個數中間、算中間有幾個數、十位和個位一樣
+  const k=h?R(0,2):3;
+  if(k===0){const lo=R(10,23),hi=lo+R(4,6),mid=[];for(let x=lo+1;x<hi;x++)mid.push(x);const ans=pick(mid),p=line([E3H.iBi,lo,E1.big,hi,E3H.smallC,E3H.onesIs,ans%10,C,E3H.whoAmI]);
+    return num(p.h,e3Story('🤔'),ans,type,{say:p.say,ds:[1,10],wrong:[ans+10>30?ans-10:ans+10],teach:[[mid.join('、')]]})}
+  if(k===1){const a=R(10,22),b=a+R(4,8),mid=[];for(let x=a+1;x<b;x++)mid.push(x);const p=line([E1.bi,a,E1.big,b,E3H.smallNum]);
+    return num(p.h,'',mid.length,type,{say:p.say,ds:[1,2],wrong:[b-a],calc:`${b} − ${a} − 1 = ${mid.length}`,teach:[[E3H.notEnds],[mid.join('、')]]})}
+  if(k===2){const ans=pick([11,22]),lo=ans===11?R(5,10):R(13,20),hi=ans===11?R(12,20):R(23,29),p=line([E3H.iAt,lo,E1.and,hi,E3H.midSame,E3H.whoAmI]);
+    return num(p.h,e3Story('🤔'),ans,type,{say:p.say,ds:[1,11],wrong:[ans===11?22:11],teach:[['11、22']]})}
+  const t=R(1,2),less=t===2&&R(0,2)===0,d=less?R(1,2):R(1,7),ans=t*10+(less?t-d:t+d),p=line([E3H.myTen,t,C,less?E3H.onesLess:E3H.onesMore,d,C,E3H.whoAmI]);
+  return num(p.h,e3Story('🤔'),ans,type,{say:p.say,ds:[1,10],wrong:[(less?t-d:t+d)*10+t].filter(x=>x!==ans&&x<100),calc:`${t*10} + ${ans%10} = ${ans}`,teach:[[`${t} ${less?'−':'+'} ${d} = ${less?t-d:t+d}`]]});
+}
+function e3Span(type,h){ // 日期和頁數:一般題是再過幾天;難題是幾天前、從第幾頁看到第幾頁(頭尾都算)、露營幾天、座號比幾號大
+  const w=someone(),k=h?R(0,3):4;
+  const go=(parts,st,ans,o)=>{const p=line(parts);return num(p.h,e3Story(st),ans,type,Object.assign({say:p.say,ds:[1,2]},o))};
+  if(k===0){const t=R(10,28),d=R(2,8),r=t-d;return go([E3H.today,t,E3H.haoC,d,E3H.agoQ],'📅',r,{unit:Z(E3H.hao),wrong:[t+d],calc:`${t} − ${d} = ${r}`,teach:[[`${t} − ${d} = ${r}`]]})}
+  if(k===1){const a=R(5,20),b=a+R(3,9),r=b-a+1;return go([w,E3H.read,a,E3H.readTo,b,E3H.pagesQ],'📖',r,{unit:Z(E3H.ye),wrong:[b-a],calc:`${b} − ${a} + 1 = ${r}`,teach:[[E3H.bothTip],[`${b} − ${a} = ${b-a}`],[`${b-a} + 1 = ${r}`]]})}
+  if(k===2){const a=R(5,25),b=a+R(2,4),r=b-a+1;return go([E3H.camp,a,E3H.haoTo,b,E3H.daysAll],'⛺',r,{unit:Z(E3H.tian),wrong:[b-a],calc:`${b} − ${a} + 1 = ${r}`,teach:[[E3H.dayTip],[`${b} − ${a} + 1 = ${r}`]]})}
+  if(k===3){const N=R(22,30),s=R(12,N-3),r=N-s;return go([E3H.seat,N,E3H.seatBi,s,E3H.seatQ],'🪑',r,{unit:Z(W.ren),wrong:[r+1],calc:`${N} − ${s} = ${r}`,teach:[[`${N} − ${s} = ${r}`]]})}
+  const t=R(5,22),d=R(2,8),r=t+d;return go([E3H.today,t,E3H.haoC,E3H.again,d,E3H.daysQ],'📅',r,{unit:Z(E3H.hao),wrong:[t-d],calc:`${t} + ${d} = ${r}`,teach:[[`${t} + ${d} = ${r}`]]});
+}
+KINDS.push(
+  {id:'e3Bundle',u:'exam3',types:'cf',n:['十個裝一盒','ㄕˊ ˙ㄍㄜ ㄓㄨㄤ ㄧˋ ㄏㄜˊ'],gen:t=>e3Bundle(t,Math.random()<E1_HARD)},
+  {id:'e3Card',u:'exam3',types:'cf',n:['數字卡','ㄕㄨˋ ㄗˋ ㄎㄚˇ'],gen:t=>e3Card(t,Math.random()<E1_HARD)},
+  {id:'e3Guess',u:'exam3',types:'cf',n:['猜數謎','ㄘㄞ ㄕㄨˋ ㄇㄧˊ'],gen:t=>e3Guess(t,Math.random()<E1_HARD)},
+  {id:'e3Span',u:'exam3',types:'cf',n:['日期和頁數','ㄖˋ ㄑㄧˊ ㄏㄢˋ ㄧㄝˋ ㄕㄨˋ'],gen:t=>e3Span(t,Math.random()<E1_HARD)},
+);
+KINDS.push(
+  {id:'e3Ten',u:'exam3',types:'cf',n:['圈十數數','ㄑㄩㄢ ㄕˊ ㄕㄨˇ ㄕㄨˇ'],gen:t=>e3Ten(t,Math.random()<E1_HARD)},
+  {id:'e3Seq',u:'exam3',types:'cf',n:['數的順序','ㄕㄨˋ ˙ㄉㄜ ㄕㄨㄣˋ ㄒㄩˋ'],gen:t=>e3Seq(t,Math.random()<E1_HARD)},
+  {id:'e3Fill',u:'exam3',types:'cf',n:['畫掉和補上','ㄏㄨㄚˋ ㄉㄧㄠˋ ㄏㄢˋ ㄅㄨˇ ㄕㄤˋ'],gen:t=>e3Fill(t,Math.random()<E1_HARD)},
+  {id:'e3Order',u:'exam3',types:'cf',n:['排排看','ㄆㄞˊ ㄆㄞˊ ㄎㄢˋ'],gen:t=>e3Order(t,Math.random()<E1_HARD)},
+  {id:'e3Pos',u:'exam3',types:'cf',n:['第幾個圖形','ㄉㄧˋ ㄐㄧˇ ˙ㄍㄜ ㄊㄨˊ ㄒㄧㄥˊ'],gen:t=>e3Pos(t,Math.random()<E1_HARD)},
+  {id:'e3Rank',u:'exam3',types:'cf',n:['看名次表','ㄎㄢˋ ㄇㄧㄥˊ ㄘˋ ㄅㄧㄠˇ'],gen:t=>e3Rank(t,Math.random()<E1_HARD)},
+  {id:'e3Take',u:'exam3',types:'cf',n:['發出去剩幾個','ㄈㄚ ㄔㄨ ㄑㄩˋ ㄕㄥˋ ㄐㄧˇ ˙ㄍㄜ'],gen:t=>e3Take(t,Math.random()<E1_HARD)},
+  {id:'e3Line',u:'exam3',types:'cf',n:['排隊前後','ㄆㄞˊ ㄉㄨㄟˋ ㄑㄧㄢˊ ㄏㄡˋ'],gen:t=>e3Line(t,Math.random()<E1_HARD)},
+  {id:'e3Floor',u:'exam3',types:'cf',n:['搭電梯','ㄉㄚ ㄉㄧㄢˋ ㄊㄧ'],gen:t=>e3Floor(t,Math.random()<E1_HARD)},
+  {id:'e3Pair',u:'exam3',types:'cf',n:['夠不夠','ㄍㄡˋ ㄅㄨˊ ㄍㄡˋ'],gen:t=>e3Pair(t,Math.random()<E1_HARD)},
+  {id:'e3Say',u:'exam3',types:'c',n:['哪一句是對的','ㄋㄚˇ ㄧˊ ㄐㄩˋ ㄕˋ ㄉㄨㄟˋ ˙ㄉㄜ'],gen:()=>e3Say(Math.random()<E1_HARD)},
+  {id:'e3Gone',u:'exam3',types:'cf',n:['不見的號碼','ㄅㄨˊ ㄐㄧㄢˋ ˙ㄉㄜ ㄏㄠˋ ㄇㄚˇ'],gen:t=>e3Gone(t,Math.random()<E1_HARD)},
+  {id:'e3TF',u:'exam3',types:'t',n:['是非題','ㄕˋ ㄈㄟ ㄊㄧˊ'],gen:()=>e3TF()},
 );
 for(const u of UNITS[1])u.gen=t=>genOf(u.id,t);
 
@@ -5724,7 +6052,7 @@ function careAsk(target,emo){
   modal(`<div class="careq">
     <div class="row" style="flex-wrap:nowrap"><div class="prompt sp">${q.p}</div><button class="spk" onclick="speak(qSay(CQ.q),true)">🔊</button></div>
     ${q.v?`<div class="visual">${q.v}</div>`:''}
-    <div class="opts ${q.opts.some(o=>o.h.includes('class="zc"')||/ [+−×] /.test(o.h))?'long':''}">${q.opts.map((o,j)=>`<button class="opt" onclick="careAns(${j})">${o.h}</button>`).join('')}</div>
+    <div class="opts ${q.opts.some(o=>o.h.includes('class="zc"')||/ [+−×] |、/.test(o.h))?'long':''}">${q.opts.map((o,j)=>`<button class="opt" onclick="careAns(${j})">${o.h}</button>`).join('')}</div>
     <div id="careFb"></div>
     <div class="row center" id="careBtn" style="margin-top:10px"><button class="btn ghost small" onclick="closeModal()">${Z(GW.later)}</button></div></div>`);
   speak(qSay(q));
